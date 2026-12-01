@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>LASER SAMURAI — Cybernetic Parry Action</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top">
+        <!-- Player Status -->
+        <div class="hud-panel player-hud">
+          <div class="hud-row">
+            <span class="hud-label">SAMURAI HP</span>
+            <span id="hud-lives" class="lives-display" aria-label="Lives"></span>
+          </div>
+          <div class="bar-track player-hp-track">
+            <div id="player-hp-fill" class="bar-fill hp-fill"></div>
+            <span id="player-hp-text" class="bar-text">100 / 100</span>
+          </div>
+          <div class="sub-bars">
+            <div class="mini-stat">
+              <span class="mini-label">DASH</span>
+              <div class="mini-track"><div id="player-dash-fill" class="mini-fill dash-fill"></div></div>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">GUARD</span>
+              <div class="mini-track"><div id="player-guard-fill" class="mini-fill guard-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level & Enemy / Boss Bar -->
+        <div class="hud-center">
+          <div class="level-pill">
+            <span id="hud-level-name">LEVEL 1 — NEON STREET</span>
+            <span id="hud-wave-text" class="wave-badge">WAVE 1/3</span>
+          </div>
+          <div id="enemy-hud" class="enemy-hud hidden">
+            <div class="enemy-hud-header">
+              <span id="enemy-hud-name">TARGET</span>
+              <span id="enemy-hud-state" class="enemy-state-tag"></span>
+            </div>
+            <div class="bar-track enemy-hp-track">
+              <div id="enemy-hp-fill" class="bar-fill enemy-fill"></div>
+              <span id="enemy-hp-text" class="bar-text"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Score, Combo & Controls -->
+        <div class="hud-panel score-hud">
+          <div class="score-row">
+            <div>
+              <div class="hud-label">SCORE</div>
+              <div id="hud-score" class="score-value">000000</div>
+            </div>
+            <div class="combo-box" id="combo-box">
+              <div id="hud-combo" class="combo-value">x1</div>
+              <div class="combo-label">COMBO</div>
+            </div>
+          </div>
+          <div class="hud-actions">
+            <button id="btn-hud-touch" class="icon-btn" title="Toggle Touch Controls" aria-label="Toggle Touch Controls">PAD</button>
+            <button id="btn-hud-mute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">SFX</button>
+            <button id="btn-hud-pause" class="icon-btn pause-btn" title="Pause (Esc)" aria-label="Pause Game">||</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Combat Prompt / Banner -->
+      <div id="combat-banner" class="combat-banner hidden"></div>
+    </div>
+
+    <!-- Mobile Touch Controls Overlay -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <div id="virtual-stick" class="virtual-stick" aria-label="Movement Pad">
+          <div class="stick-arrows">
+            <span>&lsaquo;</span>
+            <span>&rsaquo;</span>
+          </div>
+          <div id="stick-knob" class="stick-knob"></div>
+        </div>
+      </div>
+      <div class="touch-right">
+        <div class="action-grid">
+          <button id="touch-jump" class="touch-btn btn-jump" data-action="jump">JUMP</button>
+          <button id="touch-dash" class="touch-btn btn-dash" data-action="dash">DASH</button>
+          <button id="touch-block" class="touch-btn btn-block" data-action="block">BLOCK</button>
+          <button id="touch-attack" class="touch-btn btn-attack" data-action="attack">SLASH</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <section id="screen-menu" class="overlay-screen">
+      <div class="menu-card hero-card">
+        <div class="cyber-badge">CYBERNETIC PARRY ACTION</div>
+        <h1 class="game-title">
+          <span class="title-laser">LASER</span>
+          <span class="title-samurai">SAMURAI</span>
+        </h1>
+        <p class="subtitle">Deflect incoming laser fire. Break their stance. Strike the opening.</p>
+
+        <div class="menu-buttons">
+          <button id="btn-start-game" class="cyber-btn primary-btn">
+            <span class="btn-glow"></span>
+            START GAME
+          </button>
+          <button id="btn-level-select" class="cyber-btn">LEVEL SELECTION</button>
+          <button id="btn-instructions" class="cyber-btn">INSTRUCTIONS</button>
+        </div>
+
+        <div class="menu-footer-controls">
+          <button id="btn-menu-audio" class="pill-toggle">SOUND: ON</button>
+          <button id="btn-menu-touch" class="pill-toggle">TOUCH PAD: AUTO</button>
+          <button id="btn-reset-save" class="pill-toggle danger-pill">RESET SAVE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION SCREEN -->
+    <section id="screen-levels" class="overlay-screen hidden">
+      <div class="menu-card wide-card">
+        <div class="screen-header">
+          <div>
+            <div class="cyber-badge">CAMPAIGN SECTORS</div>
+            <h2 class="screen-title">SELECT LEVEL</h2>
+          </div>
+          <div class="campaign-total">
+            TOTAL SCORE: <span id="levels-total-score">0</span>
+          </div>
+        </div>
+
+        <div id="levels-grid" class="levels-grid"></div>
+
+        <div class="screen-footer">
+          <button id="btn-levels-back" class="cyber-btn">BACK TO MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTRUCTIONS SCREEN -->
+    <section id="screen-instructions" class="overlay-screen hidden">
+      <div class="menu-card wide-card">
+        <div class="screen-header">
+          <div>
+            <div class="cyber-badge">COMBAT DOCTRINE</div>
+            <h2 class="screen-title">HOW TO PLAY</h2>
+          </div>
+        </div>
+
+        <div class="instructions-grid">
+          <div class="info-box">
+            <h3>1. BLOCK &amp; PARRY</h3>
+            <p>Press <kbd>K</kbd> (or <strong>BLOCK</strong>) right as a laser projectile or melee strike is about to hit you.</p>
+            <ul>
+              <li><span class="hl-gold">PERFECT BLOCK</span>: Block within the flash window to <strong>reflect lasers back</strong>, gain bonus points, and stun enemies longer!</li>
+              <li><span class="hl-cyan">STANDARD BLOCK</span>: Deflects the attack safely and still creates a brief opening.</li>
+            </ul>
+          </div>
+
+          <div class="info-box">
+            <h3>2. STRIKE THE OPENING</h3>
+            <p>Blocking puts the attacker into a glowing <span class="hl-magenta">VULNERABLE</span> state.</p>
+            <ul>
+              <li>Rush in with <strong>DASH</strong> (<kbd>Shift</kbd>) and press <kbd>J</kbd> (<strong>SLASH</strong>) while the target reticle pulses!</li>
+              <li>Counterattacks deal massive critical damage and build your combo multiplier.</li>
+            </ul>
+          </div>
+
+          <div class="info-box">
+            <h3>DESKTOP CONTROLS</h3>
+            <div class="key-list">
+              <div><kbd>A</kbd> / <kbd>&larr;</kbd> <span>Move Left</span></div>
+              <div><kbd>D</kbd> / <kbd>&rarr;</kbd> <span>Move Right</span></div>
+              <div><kbd>Space</kbd> <span>Jump</span></div>
+              <div><kbd>Shift</kbd> <span>Dash (i-frames)</span></div>
+              <div><kbd>J</kbd> <span>Laser Sword Attack</span></div>
+              <div><kbd>K</kbd> <span>Laser Sword Block</span></div>
+              <div><kbd>Esc</kbd> <span>Pause Game</span></div>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <h3>MOBILE &amp; TOUCH</h3>
+            <p>Touch devices automatically display the on-screen <strong>Virtual Stick</strong> (left) and <strong>Jump / Dash / Block / Slash</strong> arcade buttons (right).</p>
+            <p>You can also toggle Touch Controls anytime using the <strong>PAD</strong> button in the HUD or Main Menu.</p>
+          </div>
+        </div>
+
+        <div class="screen-footer">
+          <button id="btn-instructions-back" class="cyber-btn primary-btn">GOT IT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE MENU -->
+    <section id="screen-pause" class="overlay-screen hidden">
+      <div class="menu-card compact-card">
+        <div class="cyber-badge">SYSTEM SUSPENDED</div>
+        <h2 class="screen-title">PAUSED</h2>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="cyber-btn primary-btn">RESUME</button>
+          <button id="btn-pause-restart" class="cyber-btn">RESTART LEVEL</button>
+          <button id="btn-pause-levels" class="cyber-btn">LEVEL SELECTION</button>
+          <button id="btn-pause-menu" class="cyber-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL COMPLETE SCREEN -->
+    <section id="screen-complete" class="overlay-screen hidden">
+      <div class="menu-card compact-card">
+        <div class="cyber-badge success-badge">SECTOR CLEARED</div>
+        <h2 id="complete-title" class="screen-title">LEVEL COMPLETE</h2>
+        <div id="complete-rank" class="rank-badge">RANK S</div>
+        <div id="complete-stats" class="stats-table"></div>
+        <div class="menu-buttons">
+          <button id="btn-next-level" class="cyber-btn primary-btn">NEXT LEVEL</button>
+          <button id="btn-complete-replay" class="cyber-btn">REPLAY LEVEL</button>
+          <button id="btn-complete-levels" class="cyber-btn">LEVEL SELECTION</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER SCREEN -->
+    <section id="screen-gameover" class="overlay-screen hidden">
+      <div class="menu-card compact-card danger-card">
+        <div class="cyber-badge danger-badge">SIGNAL LOST</div>
+        <h2 class="screen-title">GAME OVER</h2>
+        <p id="gameover-reason" class="subtitle">Your cybernetic armor was overwhelmed.</p>
+        <div id="gameover-stats" class="stats-table"></div>
+        <div class="menu-buttons">
+          <button id="btn-retry-level" class="cyber-btn primary-btn">RETRY LEVEL</button>
+          <button id="btn-gameover-levels" class="cyber-btn">LEVEL SELECTION</button>
+          <button id="btn-gameover-menu" class="cyber-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL VICTORY SCREEN -->
+    <section id="screen-victory" class="overlay-screen hidden">
+      <div class="menu-card wide-card victory-card">
+        <div class="cyber-badge gold-badge">SHOGUN ZERO DEFEATED</div>
+        <h2 class="screen-title victory-title">ULTIMATE VICTORY</h2>
+        <p class="subtitle">You mastered the laser blade and liberated Neo-Edo across all 5 sectors.</p>
+        <div id="victory-stats" class="stats-table"></div>
+        <div id="victory-levels-summary" class="victory-summary"></div>
+        <div class="screen-footer victory-actions">
+          <button id="btn-victory-replay" class="cyber-btn primary-btn">PLAY AGAIN</button>
+          <button id="btn-victory-levels" class="cyber-btn">LEVEL SELECTION</button>
+          <button id="btn-victory-menu" class="cyber-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/input.js"></script>
+  <script defer src="js/entities.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
